@@ -110,6 +110,8 @@ try {
   assert.equal(new URL(initialURL).searchParams.has("hideheader"), false, "VDO.Ninja não deve esconder o cabeçalho original");
   assert.equal(new URL(initialURL).searchParams.has("showheader"), true, "Barra nativa superior deve permanecer visível no iframe");
   assert.equal(new URL(initialURL).searchParams.get("push"), "slot_gm");
+   assert.equal(new URL(initialURL).searchParams.get("vdo"), "0");
+   for (const key of ["autostart", "webcam", "videodevice"]) assert.equal(new URL(initialURL).searchParams.has(key), false, key);
   assert.equal(new URL(initialURL).searchParams.get("showlabels"), "rounded");
   const initialCSS = decodeURIComponent(atob(new URL(initialURL).searchParams.get("base64css")));
   assert.match(initialCSS, /#d3a45a/);
@@ -390,7 +392,7 @@ try {
   await page.screenshot({ path: path.join(screenshotDirectory, "world-obs-narrow-window.png") });
   await page.evaluate(async () => { const { WorldConfig } = await import("/src/world-config.js"); WorldConfig.instance.setPosition({ width: 920 }); });
   const appliedURL = await page.locator("iframe").getAttribute("src");
-  assert.equal(new URL(appliedURL).searchParams.has("vdo"), false);
+  assert.equal(new URL(appliedURL).searchParams.get("vdo"), "0");
   assert.ok(new URL(appliedURL).searchParams.get("avatar").startsWith("data:image/webp;base64,"));
   assert.equal(new URL(appliedURL).searchParams.has("mobile"), false);
   assert.equal(await page.evaluate(async () => (await fixture.dock()).prefs.avatarURL), "https://images.example/avatar.webp");
@@ -455,6 +457,7 @@ try {
   assert.equal(await guest.locator(".rpgup-global-reconnect button").count(), 1,
     "Players have a persistent reconnect button in the same native window");
   assert.equal(new URL(await guest.locator("iframe").getAttribute("src")).searchParams.get("push"), "slot_a");
+   assert.equal(new URL(await guest.locator("iframe").getAttribute("src")).searchParams.get("vdo"), "0");
   assert.ok(new URL(await guest.locator("iframe").getAttribute("src")).searchParams.get("avatar").startsWith("data:image/"));
   assert.equal(await guest.locator('[name="Self-preview"]').count(), 0);
   await guest.evaluate(() => fixture.menu("worldConfig"));

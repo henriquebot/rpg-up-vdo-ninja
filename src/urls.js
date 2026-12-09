@@ -40,7 +40,7 @@ export function avatarSource(user, prefs = {}, baseURL = globalThis.location?.hr
   return avatar.href;
 }
 
-export function participantURL(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href, preparedAvatar) {
+export function participantURL(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href, preparedAvatar, { optionalCamera = false } = {}) {
   prefs = normalizePrefs(prefs);
   const { config, url } = configuredURL(world, users);
   const streamId = Object.hasOwn(config.slots, user.id) ? config.slots[user.id] : null;
@@ -72,6 +72,10 @@ export function participantURL(world, user, prefs = {}, users = [user], baseURL 
     url.searchParams.set("previewmode", "");
   }
   addExtras(url, config);
+  // Native VDO device default, not a forced device or auto-join. Guests
+  // may select a camera before or after joining, or leave it unselected.
+  // Do not change the designated Director, external links or OBS URLs.
+  if (optionalCamera && !isDirector) url.searchParams.set("vdo", "0");
   if (config.audio === "vdo") {
     // Native VDO microphone processing; no extra media stream, proxy or audio
     // capture. Works for embedded and browser publisher links, not OBS viewers.
@@ -131,8 +135,8 @@ export function compactParticipantURL(world, user, prefs = {}, users = [user], b
 // Query-safe avatar budget for this specific world, including stream name,
 // audio, room parameters and actual theme CSS. Both embedded and external links
 // use the SAME budget so a GM cannot copy a link that would trigger nginx 414.
-export function avatarURLBudget(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href) {
-  const baseline = participantURL(world, user, prefs, users, baseURL, null);
+export function avatarURLBudget(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href, options = {}) {
+  const baseline = participantURL(world, user, prefs, users, baseURL, null, options);
   return Math.max(0, MAX_VDO_URL_LENGTH - baseline.length - "&avatar=".length - 150);
 }
 

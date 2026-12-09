@@ -384,3 +384,22 @@ test("convite geral da sala não reaproveita identidade individual e preserva se
   assert.equal(new URL(roomInviteURL({ ...world, extraQuery: "" }, users)).searchParams.has("password"), false);
   assert.throws(() => roomInviteURL({ ...world, roomId: "" }, users), /Room ID/);
 });
+
+
+test("entrada integrada permite câmera opcional sem forçar ingresso ou dispositivo", () => {
+  for (const audio of ["discord", "vdo"]) for (const user of users) {
+    const config = { ...world, audio };
+    const url = new URL(participantURL(config, user, {}, users, "https://foundry.example/game", null, { optionalCamera: true }));
+    const original = new URL(participantURL(config, user, {}, users, "https://foundry.example/game", null));
+    assert.equal(url.searchParams.get("vdo"), "0");
+    url.searchParams.delete("vdo");
+    assert.equal(url.href, original.href, "Only the native camera default changes");
+    for (const key of ["autostart", "webcam", "videodevice", "view", "nopush", "scene"])
+      assert.equal(url.searchParams.has(key), false, key);
+    assert.equal(new URL(compactParticipantURL(config, user, {}, users)).searchParams.has("vdo"), false);
+    assert.equal(new URL(soloURL(config, user.id, users)).searchParams.has("vdo"), false);
+  }
+  const director = new URL(participantURL({ ...world, directorUserId: "gm1" }, users[0], {}, users, "https://foundry.example/game", null, { optionalCamera: true }));
+  assert.equal(director.searchParams.has("vdo"), false);
+  assert.equal(director.searchParams.get("director"), world.roomId);
+});

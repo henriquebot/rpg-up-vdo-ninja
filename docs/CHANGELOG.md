@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.0.30 — proposta em validação
+
+- Câmera opcional via `vdo=0`, apenas na dock de participantes comuns. Mantém seleção nativa, sem autostart.
+- Testes de URL, fixture e sala real com câmera simulada; não publicar sem confirmação.
+
 ## 1.0.29 — 09/12/2026
 
 - Reverte a entrada automática como espectador da 1.0.28 após relato de regressão na ativação de câmera. Restaura integralmente o código funcional e os testes da 1.0.27; somente manifestos e documentação recebem a nova versão.

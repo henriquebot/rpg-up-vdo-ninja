@@ -125,11 +125,11 @@ export class RoomDock extends ApplicationV2 {
       let world = worldConfig();
       if (!world.roomId?.trim()) throw new Error("Room não configurada. GM: abra World / OBS e salve a sala.");
       // Validate room/assignment before fetching an image for a waiting player.
-      participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, null);
+      participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, null, { optionalCamera: true });
       let avatar;
       try {
         const avatarUser = { avatar: world.avatars?.[game.user.id] || game.user.avatar };
-        const budget = avatarURLBudget(world, game.user, this.prefs, Array.from(game.users), location.href);
+        const budget = avatarURLBudget(world, game.user, this.prefs, Array.from(game.users), location.href, { optionalCamera: true });
         const prepared = await prepareAvatar(avatarUser, this.prefs, { signal, maxEncodedLength: budget });
         avatar = prepared.value;
         this._avatarPreview.hidden = !avatar || avatar === "default";
@@ -145,7 +145,7 @@ export class RoomDock extends ApplicationV2 {
       if (signal.aborted) return;
       // Settings may have arrived while a static image was being fetched.
       world = worldConfig();
-      const url = participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, avatar);
+      const url = participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, avatar, { optionalCamera: true });
       const director = new URL(url).searchParams.has("director");
       this._directorHelp.hidden = true;
       if (director && !this._directorNoticeShown) {
@@ -170,7 +170,7 @@ export class RoomDock extends ApplicationV2 {
       this._activeURL = url;
       this._iframe.src = url;
       this._zoomFrame();
-      this._status.textContent = "Abrindo a Room. Ative sua câmera na UI nativa do VDO.Ninja. Reconectar encerra a conexão anterior.";
+      this._status.textContent = "Abrindo a Room. Entre pela UI nativa do VDO.Ninja; a câmera é opcional. Reconectar encerra a conexão anterior.";
     } catch (error) {
       if (!signal.aborted) {
         this._status.textContent = error.message;
