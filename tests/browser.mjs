@@ -60,7 +60,14 @@ try {
   await context.route("https://images.example/**", route => route.fulfill({ contentType: "image/svg+xml", headers: { "Access-Control-Allow-Origin": "*" }, body: avatarSVG.replace("#e9b35a", "#eb4747") }));
   await context.route("https://vdo.ninja/**", route => {
     navigations++;
-    return route.fulfill({ contentType: "text/html", body: "<title>VDO fixture</title><p>Iframe controlado, sem mídia</p>" });
+    return route.fulfill({ contentType: "text/html", body: `<title>VDO fixture</title><p>Iframe controlado, sem mídia</p><button id="join-fixture">Join Room</button><script>
+      document.querySelector("#join-fixture").onclick = () => parent.postMessage({action:"joining-room"}, "*");
+      window.addEventListener("message", event => {
+        if (event.source !== parent) return;
+        if (event.data.getDeviceList) parent.postMessage({cib:event.data.cib,deviceList:[{kind:"audioinput"},{kind:"videoinput",label:"Camera A"},{kind:"videoinput",label:"Camera B"}]}, "*");
+        if ("changeVideoDevice" in event.data) document.body.dataset.cameraIndex = event.data.changeVideoDevice;
+      });
+    </script>` });
   });
   const page = await context.newPage();
   const errors = [];
@@ -461,6 +468,27 @@ try {
   assert.equal(await guest.locator("#rpgup-world-tab-general").count(), 0, "Menu de opções não concede permissões de GM");
   assert.deepEqual(guestErrors, []);
   console.log("Jogador: slot automático, preferências separadas e configuração GM negada: OK.");
+
+  // Isolated alternate entry test: normal links remain untouched, and the
+  // original iframe receives only explicit camera API commands after joining.
+  const optionalGuest = await context.newPage();
+  await optionalGuest.goto(base + "/tests/harness.html?user=p1");
+  await optionalGuest.waitForFunction(() => globalThis.fixtureReady && document.querySelector("iframe"));
+  const normalURL = await optionalGuest.locator("iframe").getAttribute("src");
+  assert.equal(new URL(normalURL).searchParams.has("vdo"), false);
+  await optionalGuest.getByRole("button", { name: "Entrar sem câmera", exact: true }).click();
+  assert.equal(new URL(await optionalGuest.locator("iframe").getAttribute("src")).searchParams.get("vdo"), "0");
+  await optionalGuest.getByRole("button", { name: "Voltar", exact: true }).click();
+  assert.equal(await optionalGuest.locator("iframe").getAttribute("src"), normalURL);
+  await optionalGuest.getByRole("button", { name: "Entrar sem câmera", exact: true }).click();
+  await optionalGuest.locator("iframe").contentFrame().locator("#join-fixture").click();
+  await optionalGuest.getByRole("button", { name: "Ligar câmera", exact: true }).click();
+  await optionalGuest.getByRole("combobox", { name: "Escolher câmera" }).selectOption("1");
+  await optionalGuest.getByRole("button", { name: "Ligar", exact: true }).click();
+  await optionalGuest.locator("iframe").contentFrame().locator('body[data-camera-index="1"]').waitFor();
+  assert.equal(new URL(await optionalGuest.locator("iframe").getAttribute("src")).searchParams.get("vdo"), "0");
+  await optionalGuest.close();
+  console.log("Entrada sem câmera: escolha explícita, voltar, seleção de dispositivo e comando no mesmo iframe: OK.");
 
   // Connected clients receive world Setting changes. A player without an assigned
   // stream waits; the GM generates and saves, and the player opens automatically.

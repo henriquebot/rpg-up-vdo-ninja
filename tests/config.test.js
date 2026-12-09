@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fillMissingSlots, validateWorld, parseExtraQuery, normalizePrefs, dockPosition, suggestRoomId, validateAudioFilters, audioFilterPreset } from "../src/config.js";
-import { participantURL, compactParticipantURL, soloURL, obsExport, roomInviteURL } from "../src/urls.js";
+import { participantURL, compactParticipantURL, soloURL, obsExport, roomInviteURL, cameraOptionalURL } from "../src/urls.js";
 import { themeCSS, foundryUserColor, themeVisual } from "../src/theme.js";
 import { VDO_OPTIONS } from "../src/advanced-options.js";
 
@@ -383,4 +383,19 @@ test("convite geral da sala não reaproveita identidade individual e preserva se
   assert.equal(native.searchParams.has("audiodevice"), false);
   assert.equal(new URL(roomInviteURL({ ...world, extraQuery: "" }, users)).searchParams.has("password"), false);
   assert.throws(() => roomInviteURL({ ...world, roomId: "" }, users), /Room ID/);
+});
+
+
+test("entrada sem câmera é explícita e preserva a URL normal, identidade, áudio e senha", () => {
+  for (const audio of ["discord", "vdo"]) {
+    const normal = participantURL({ ...world, audio }, users[1], {}, users);
+    const optional = new URL(cameraOptionalURL(normal));
+    assert.equal(optional.searchParams.get("vdo"), "0");
+    for (const key of ["autostart", "webcam", "videodevice", "scene", "view"])
+      assert.equal(optional.searchParams.has(key), false, key);
+    optional.searchParams.delete("vdo");
+    assert.equal(optional.href, normal);
+  }
+  const director = participantURL({ ...world, directorUserId: "gm1" }, users[0], {}, users);
+  assert.throws(() => cameraOptionalURL(director), /Director/);
 });

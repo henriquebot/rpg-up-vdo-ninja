@@ -1044,3 +1044,12 @@ body.rpgup-vdo-docked #interface {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
+
+
+/* Explicit alternative to the two native join choices. No permanent bar
+   for normal camera/screen participants after the joining-room event. */
+.rpgup-entry-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px; border-bottom: 1px solid var(--rpgup-line); }
+.rpgup-entry-bar[hidden], .rpgup-entry-bar [hidden] { display: none !important; }
+.rpgup-entry-bar button { flex: 0 1 auto; width: auto; min-height: 28px; padding: 3px 8px; font-size: 12px; }
+.rpgup-entry-bar select { flex: 1 1 100px; min-width: 0; max-width: 100%; }
+.rpgup-entry-bar [role="status"] { flex: 1 1 100%; font-size: 11px; line-height: 1.3; }

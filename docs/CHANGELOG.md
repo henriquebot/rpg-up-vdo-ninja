@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.0.30 — 09/12/2026
+
+- Entrada alternativa explícita com vdo=0, sem autostart, mantendo a entrada normal e o Director.
+- Botão Ligar câmera na dock após a entrada alternativa, usando a lista e o índice de dispositivos da API VDO; não recarrega a sala.
+- Testes de URL e interface simulada, sem confirmação de captura real pela API.
+
 ## 1.0.29 — 09/12/2026
 
 - Reverte a entrada automática como espectador da 1.0.28 após relato de regressão na ativação de câmera. Restaura integralmente o código funcional e os testes da 1.0.27; somente manifestos e documentação recebem a nova versão.

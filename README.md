@@ -2,7 +2,13 @@
 
 Interface Foundry VTT **v13/v14** para uma **Room oficial VDO.Ninja**. Um iframe local por cliente, Stream IDs estáveis configurados pelo GM e um dock ApplicationV2 próprio. O jogador usa os controles nativos do VDO.Ninja para ativar a câmera e participar.
 
-**Versão: 1.0.29.** Protótipo aprovado pelo usuário em 01/10/2026, com autorização expressa para produção. Compatibilidade declarada: Foundry **v13 e v14** (`minimum: 13`, `verified: 14`, `maximum: 14`). [Aprovação e evidências de teste](docs/PROTOTYPE-RESULTS.md).
+**Versão: 1.0.30.** Protótipo aprovado pelo usuário em 01/10/2026, com autorização expressa para produção. Compatibilidade declarada: Foundry **v13 e v14** (`minimum: 13`, `verified: 14`, `maximum: 14`). [Aprovação e evidências de teste](docs/PROTOTYPE-RESULTS.md).
+
+## Novidades da versão 1.0.30
+
+- Os dois caminhos nativos continuam intactos. A dock oferece um botão independente **Entrar sem câmera**; confirme Join Room no VDO. Voltar restaura a entrada padrão.
+- Após a entrada alternativa, **Ligar câmera** consulta os dispositivos do VDO e solicita a câmera escolhida sem navegar o iframe. Uma câmera é solicitada diretamente; várias oferecem seleção. Permissões e captura são geridas pelo VDO.
+- Director, áudio, OBS e links externos permanecem inalterados. Teste de interface com iframe simulado; a entrada alternativa sem câmera foi confirmada manualmente no VDO pelo usuário. Ativação via API ainda precisa de teste real.
 
 ## Novidades da versão 1.0.29
 

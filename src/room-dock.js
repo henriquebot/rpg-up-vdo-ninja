@@ -1,8 +1,8 @@
 import { MODULE_ID, dockPosition, normalizePrefs } from "./config.js";
-import { participantURL, avatarURLBudget } from "./urls.js";
+import { participantURL, avatarURLBudget, cameraOptionalURL } from "./urls.js";
 import { prepareAvatar } from "./avatar.js";
 import { worldConfig, userPrefs, savePrefs } from "./settings.js";
-import { element, tooltip, report } from "./dom.js";
+import { element, button, tooltip, report } from "./dom.js";
 import { WorldConfig } from "./world-config.js";
 import { syncDASParty, clearDASParty } from "./das-compat.js";
 
@@ -60,6 +60,7 @@ export class RoomDock extends ApplicationV2 {
     this._status.textContent = this._pending
       ? "Recarregando a sala atual. Há opções do módulo pendentes; use Aplicar / reconectar para aplicá-las."
       : "Recarregando somente a sala VDO. Ative sua câmera novamente na UI nativa.";
+    this._resetEntry();
     this._iframe.src = this._activeURL;
   }
 
@@ -88,10 +89,118 @@ export class RoomDock extends ApplicationV2 {
       { class: "rpgup-director-help", hidden: "" });
     this._avatarPreview = element("img", undefined, { alt: "Placeholder preparado", hidden: "" });
     this._avatarStatus = element("p", "", { hidden: "" });
-    // Keep internal status/image elements detached; the dock is video-only.
-    this._root.append(this._alert, this._frameHost);
+    // The two original choices remain inside the VDO iframe. Only this
+    // separate, explicit alternative is provided by the Foundry dock.
+    this._entryBar = element("div", undefined, { class: "rpgup-entry-bar", hidden: "" });
+    this._noCameraButton = button("Entrar sem câmera", "fa-video-slash");
+    this._backButton = button("Voltar", "fa-arrow-left", { hidden: "" });
+    this._cameraButton = button("Ligar câmera", "fa-video", { hidden: "" });
+    this._entryHint = element("span", "", { role: "status", hidden: "" });
+    this._deviceSelect = element("select", undefined, { "aria-label": "Escolher câmera", hidden: "" });
+    this._deviceApply = button("Ligar", "fa-video", { hidden: "" });
+    this._entryBar.append(this._noCameraButton, this._backButton, this._cameraButton, this._entryHint, this._deviceSelect, this._deviceApply);
+    const signal = this._listeners.signal;
+    this._noCameraButton.addEventListener("click", () => this._enterWithoutCamera(), { signal });
+    this._backButton.addEventListener("click", () => {
+      if (this._joined || !this._activeURL) return;
+      this._resetEntry();
+      this._iframe.src = this._activeURL;
+    }, { signal });
+    this._cameraButton.addEventListener("click", () => this._requestCameras(), { signal });
+    this._deviceApply.addEventListener("click", () => {
+      if (!this._joined || this._deviceSelect.hidden) return;
+      this._activateCamera(Number(this._deviceSelect.value));
+    }, { signal });
+    window.addEventListener("message", event => this._onVDOMessage(event), { signal });
+    this._root.append(this._alert, this._entryBar, this._frameHost);
     void this._connect({ saveDraft: false });
     return this._root;
+  }
+
+  _resetEntry() {
+    clearTimeout(this._deviceTimer);
+    this._deviceRequest = null;
+    this._joined = false;
+    this._withoutCamera = false;
+    this._entryBar.hidden = !this._activeURL || new URL(this._activeURL).searchParams.has("director");
+    this._noCameraButton.hidden = false;
+    this._backButton.hidden = true;
+    this._cameraButton.hidden = true;
+    this._cameraButton.disabled = false;
+    this._deviceSelect.hidden = this._deviceApply.hidden = true;
+    this._deviceSelect.replaceChildren();
+    this._entryHint.hidden = true;
+  }
+
+  _enterWithoutCamera() {
+    if (!this._iframe || !this._activeURL || this._joined || this._connecting || this._withoutCamera) return;
+    try {
+      const url = cameraOptionalURL(this._activeURL);
+      this._withoutCamera = true;
+      this._noCameraButton.hidden = true;
+      this._backButton.hidden = false;
+      this._entryHint.textContent = "Confirme Join Room no VDO para entrar sem câmera.";
+      this._entryHint.hidden = false;
+      this._iframe.src = url;
+    } catch (error) { report(error); }
+  }
+
+  _sendVDO(message) {
+    this._iframe?.contentWindow?.postMessage(message, "https://vdo.ninja");
+  }
+
+  _onVDOMessage(event) {
+    if (!this._iframe || event.source !== this._iframe.contentWindow || event.origin !== "https://vdo.ninja") return;
+    const data = event.data;
+    if (!data || typeof data !== "object") return;
+    if (data.action === "joining-room" && this._activeURL) {
+      this._joined = true;
+      this._noCameraButton.hidden = this._backButton.hidden = this._entryHint.hidden = true;
+      this._entryBar.hidden = !this._withoutCamera;
+      this._cameraButton.hidden = !this._withoutCamera;
+    }
+    if (this._deviceRequest && data.cib === this._deviceRequest && Array.isArray(data.deviceList)) {
+      clearTimeout(this._deviceTimer);
+      this._deviceRequest = null;
+      this._cameraButton.disabled = false;
+      // VDO's changeVideoDevice API uses the zero-based video selector index,
+      // not a device ID. gotDevices2 inserts video inputs in enumeration order.
+      const cameras = data.deviceList.filter(device => device?.kind === "videoinput");
+      if (!cameras.length) {
+        this._entryHint.textContent = "Nenhuma câmera encontrada. Conecte uma câmera ou confira as permissões.";
+        this._entryHint.hidden = false;
+        return;
+      }
+      if (cameras.length === 1) return this._activateCamera(0);
+      this._deviceSelect.replaceChildren(...cameras.map((device, index) =>
+        element("option", device.label || "Câmera " + (index + 1), { value: index })));
+      this._deviceSelect.hidden = this._deviceApply.hidden = false;
+      this._entryHint.textContent = "Escolha a câmera que deseja ligar.";
+      this._entryHint.hidden = false;
+    }
+  }
+
+  _requestCameras() {
+    if (!this._joined || !this._withoutCamera || this._deviceRequest) return;
+    this._deviceSelect.hidden = this._deviceApply.hidden = true;
+    this._deviceRequest = crypto.randomUUID();
+    this._cameraButton.disabled = true;
+    this._entryHint.textContent = "Procurando câmeras…";
+    this._entryHint.hidden = false;
+    this._sendVDO({ getDeviceList: true, cib: this._deviceRequest });
+    this._deviceTimer = setTimeout(() => {
+      this._deviceRequest = null;
+      this._cameraButton.disabled = false;
+      this._entryHint.textContent = "O VDO não respondeu. Tente novamente ou use a seleção de câmera nativa.";
+    }, 8000);
+  }
+
+  _activateCamera(index) {
+    if (!this._joined || !this._withoutCamera || !Number.isInteger(index) || index < 0) return;
+    this._deviceSelect.hidden = this._deviceApply.hidden = true;
+    this._entryHint.textContent = "Câmera solicitada. Autorize o acesso se o navegador pedir.";
+    this._entryHint.hidden = false;
+    this._sendVDO({ changeVideoDevice: index });
   }
 
   _replaceHTML(result, content) {
@@ -168,6 +277,7 @@ export class RoomDock extends ApplicationV2 {
       tooltip(this._settingsButton, "Abrir as configurações do RPGUP VDO.Ninja.");
       this._alert.hidden = true;
       this._activeURL = url;
+      this._resetEntry();
       this._iframe.src = url;
       this._zoomFrame();
       this._status.textContent = "Abrindo a Room. Ative sua câmera na UI nativa do VDO.Ninja. Reconectar encerra a conexão anterior.";
@@ -293,6 +403,8 @@ export class RoomDock extends ApplicationV2 {
 
   _onClose(options) {
     super._onClose(options);
+    clearTimeout(this._deviceTimer);
+    this._deviceRequest = null;
     this._listeners?.abort();
     this._connecting = false;
     this._observer?.disconnect();

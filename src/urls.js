@@ -120,6 +120,16 @@ export function participantURL(world, user, prefs = {}, users = [user], baseURL 
   return url.href;
 }
 
+// Explicit alternate entry only. Never change the normal link or auto-start.
+export function cameraOptionalURL(original) {
+  const url = new URL(original);
+  if (url.origin !== new URL(VDO_BASE).origin || url.searchParams.has("director")) throw new Error("Entrada alternativa indisponível para o Director.");
+  url.searchParams.set("vdo", "0");
+  if (url.href.length > MAX_VDO_URL_LENGTH) url.searchParams.set("avatar", "default");
+  if (url.href.length > MAX_VDO_URL_LENGTH) throw new Error("URL VDO excede o limite seguro.");
+  return url.href;
+}
+
 // Short link preserves visual styles; only potentially huge avatar data is omitted.
 // The Foundry iframe and OBS viewer links remain independent.
 export function compactParticipantURL(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href) {
