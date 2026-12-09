@@ -94,7 +94,7 @@ export class RoomDock extends ApplicationV2 {
     this._entryBar = element("div", undefined, { class: "rpgup-entry-bar", hidden: "" });
     this._noCameraButton = button("Entrar sem câmera", "fa-video-slash");
     this._backButton = button("Voltar", "fa-arrow-left", { hidden: "" });
-    this._cameraButton = button("Ligar câmera", "fa-video", { hidden: "" });
+    this._cameraButton = tooltip(button("Ligar câmera", "fa-video", { hidden: "", class: "rpgup-camera-compact", "aria-label": "Ligar câmera" }), "Ligar câmera · selecionar dispositivo");
     this._entryHint = element("span", "", { role: "status", hidden: "" });
     this._deviceSelect = element("select", undefined, { "aria-label": "Escolher câmera", hidden: "" });
     this._deviceApply = button("Ligar", "fa-video", { hidden: "" });
@@ -121,6 +121,8 @@ export class RoomDock extends ApplicationV2 {
     clearTimeout(this._deviceTimer);
     this._deviceRequest = null;
     this._joined = false;
+    this._entryBar.classList.remove("is-joined");
+    tooltip(this._cameraButton, "Ligar câmera · selecionar dispositivo");
     this._withoutCamera = false;
     this._entryBar.hidden = !this._activeURL || new URL(this._activeURL).searchParams.has("director");
     this._noCameraButton.hidden = false;
@@ -155,6 +157,7 @@ export class RoomDock extends ApplicationV2 {
     if (!data || typeof data !== "object") return;
     if (data.action === "joining-room" && this._activeURL) {
       this._joined = true;
+      this._entryBar.classList.add("is-joined");
       this._noCameraButton.hidden = this._backButton.hidden = this._entryHint.hidden = true;
       this._entryBar.hidden = !this._withoutCamera;
       this._cameraButton.hidden = !this._withoutCamera;
@@ -163,20 +166,21 @@ export class RoomDock extends ApplicationV2 {
       clearTimeout(this._deviceTimer);
       this._deviceRequest = null;
       this._cameraButton.disabled = false;
+      tooltip(this._cameraButton, "Ligar câmera · selecionar dispositivo");
       // VDO's changeVideoDevice API uses the zero-based video selector index,
       // not a device ID. gotDevices2 inserts video inputs in enumeration order.
       const cameras = data.deviceList.filter(device => device?.kind === "videoinput");
       if (!cameras.length) {
-        this._entryHint.textContent = "Nenhuma câmera encontrada. Conecte uma câmera ou confira as permissões.";
-        this._entryHint.hidden = false;
+        this._entryHint.hidden = true;
+        ui.notifications.warn("Nenhuma câmera encontrada. Conecte uma câmera ou confira as permissões.");
         return;
       }
       if (cameras.length === 1) return this._activateCamera(0);
       this._deviceSelect.replaceChildren(...cameras.map((device, index) =>
         element("option", device.label || "Câmera " + (index + 1), { value: index })));
       this._deviceSelect.hidden = this._deviceApply.hidden = false;
-      this._entryHint.textContent = "Escolha a câmera que deseja ligar.";
-      this._entryHint.hidden = false;
+      this._entryHint.hidden = true;
+      this._deviceSelect.focus();
     }
   }
 
@@ -185,21 +189,22 @@ export class RoomDock extends ApplicationV2 {
     this._deviceSelect.hidden = this._deviceApply.hidden = true;
     this._deviceRequest = crypto.randomUUID();
     this._cameraButton.disabled = true;
-    this._entryHint.textContent = "Procurando câmeras…";
-    this._entryHint.hidden = false;
+    this._entryHint.hidden = true;
+    tooltip(this._cameraButton, "Procurando câmeras…");
     this._sendVDO({ getDeviceList: true, cib: this._deviceRequest });
     this._deviceTimer = setTimeout(() => {
       this._deviceRequest = null;
       this._cameraButton.disabled = false;
-      this._entryHint.textContent = "O VDO não respondeu. Tente novamente ou use a seleção de câmera nativa.";
+      tooltip(this._cameraButton, "Ligar câmera · selecionar dispositivo");
+      ui.notifications.warn("O VDO não respondeu. Tente novamente ou use a seleção de câmera nativa.");
     }, 8000);
   }
 
   _activateCamera(index) {
     if (!this._joined || !this._withoutCamera || !Number.isInteger(index) || index < 0) return;
     this._deviceSelect.hidden = this._deviceApply.hidden = true;
-    this._entryHint.textContent = "Câmera solicitada. Autorize o acesso se o navegador pedir.";
-    this._entryHint.hidden = false;
+    this._entryHint.hidden = true;
+    tooltip(this._cameraButton, "Ligar câmera · autorize o acesso se o navegador pedir");
     this._sendVDO({ changeVideoDevice: index });
   }
 

@@ -64,5 +64,5 @@ export function styleSheetURL(theme, presentation, { director = false } = {}) {
   const mode = director ? "native" : presentation;
   if (!["native", "minimal", "adaptive"].includes(mode)) throw new Error("Apresentação da dock inválida.");
   if (theme === "none" && mode === "native") return "";
-  return STYLE_BASE + "vdo-style-" + mode + ".css?v=1.0.25";
+  return STYLE_BASE + "vdo-style-" + mode + ".css?v=" + (mode === "adaptive" ? "1.0.31" : "1.0.25");
 }

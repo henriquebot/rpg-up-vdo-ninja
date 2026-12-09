@@ -486,6 +486,9 @@ try {
   await optionalGuest.getByRole("combobox", { name: "Escolher câmera" }).selectOption("1");
   await optionalGuest.getByRole("button", { name: "Ligar", exact: true }).click();
   await optionalGuest.locator("iframe").contentFrame().locator('body[data-camera-index="1"]').waitFor();
+  assert.equal(await optionalGuest.locator(".rpgup-entry-bar [role=status]").isVisible(), false, "No permanent camera confirmation text");
+  assert.equal(await optionalGuest.locator(".rpgup-camera-compact > span").isVisible(), false, "Icon only, with accessible name");
+  assert.ok((await optionalGuest.locator(".rpgup-entry-bar").boundingBox()).height <= 32, "Compact joined toolbar");
   assert.equal(new URL(await optionalGuest.locator("iframe").getAttribute("src")).searchParams.get("vdo"), "0");
   await optionalGuest.close();
   console.log("Entrada sem câmera: escolha explícita, voltar, seleção de dispositivo e comando no mesmo iframe: OK.");

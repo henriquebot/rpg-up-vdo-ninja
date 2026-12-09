@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.0.31 — 09/12/2026
+
+- Controle Ligar câmera reduzido a ícone com tooltip, sem frase permanente. Erros aparecem em notificações Foundry.
+- Grade adaptativa divide altura útil entre linhas e espaçamentos; CSS externo atualizado com versão de cache própria. Preserva controles, proporção, modos de entrada, áudio e OBS.
+- Amplia testes de layout no documento VDO real com quadros simulados: 2–16 câmeras e janelas verticais/horizontais.
+
 ## 1.0.30 — 09/12/2026
 
 - Entrada alternativa explícita com vdo=0, sem autostart, mantendo a entrada normal e o Director.

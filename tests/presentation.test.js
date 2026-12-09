@@ -37,7 +37,7 @@ test("cabeçalho compacto carrega CSS externo sem apagar controles", async () =>
   assert.doesNotMatch(css, /#controlButtons|#mutebutton|#hangupbutton/);
 });
 
-test("adaptativo atinge filhos reais do mosaico e calcula altura no iframe", () => {
+test("adaptativo atinge filhos reais do mosaico e calcula altura no iframe", async () => {
   const css = presentationCSS("adaptive");
   assert.match(css, /#gridlayout/);
   assert.match(css, /#gridlayout>\.container_holder_video/);
@@ -45,12 +45,17 @@ test("adaptativo atinge filhos reais do mosaico e calcula altura no iframe", () 
   assert.match(css, /top:auto!important/);
   assert.match(css, /\.container_holder_video>\.holder/);
   assert.match(css, /100dvh/);
+  assert.match(css, /grid-auto-rows:minmax\(0,1fr\)/);
+  assert.match(css, /height:min\(max\(0px,calc\(100dvh - 88px\)\)/);
+  assert.match(css, /gap:clamp\(/);
   assert.match(css, /100vw/);
   assert.match(css, /:has\(>:nth-child\(6\)\)/);
   assert.match(css, /--n:/);
   assert.match(css, /object-fit:contain/);
   assert.doesNotMatch(css, /#controlButtons|#mutebutton|#hangupbutton/);
   assert.equal(presentationCSS("adaptive", { director: true }), "");
+  const external = await readFile(new URL("../styles/vdo-style-adaptive.css", import.meta.url), "utf8");
+  assert.ok(external.includes(css), "External CDN CSS must match the tested inline rules");
 });
 
 test("URL nativa e exportações OBS preservadas, apresentações continuam individuais", () => {

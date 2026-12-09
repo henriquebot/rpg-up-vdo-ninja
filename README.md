@@ -2,7 +2,13 @@
 
 Interface Foundry VTT **v13/v14** para uma **Room oficial VDO.Ninja**. Um iframe local por cliente, Stream IDs estáveis configurados pelo GM e um dock ApplicationV2 próprio. O jogador usa os controles nativos do VDO.Ninja para ativar a câmera e participar.
 
-**Versão: 1.0.30.** Protótipo aprovado pelo usuário em 01/10/2026, com autorização expressa para produção. Compatibilidade declarada: Foundry **v13 e v14** (`minimum: 13`, `verified: 14`, `maximum: 14`). [Aprovação e evidências de teste](docs/PROTOTYPE-RESULTS.md).
+**Versão: 1.0.31.** Protótipo aprovado pelo usuário em 01/10/2026, com autorização expressa para produção. Compatibilidade declarada: Foundry **v13 e v14** (`minimum: 13`, `verified: 14`, `maximum: 14`). [Aprovação e evidências de teste](docs/PROTOTYPE-RESULTS.md).
+
+## Novidades da versão 1.0.31
+
+- Botão de câmera compacto após a entrada sem câmera; confirmação permanente removida e erros exibidos nas notificações Foundry. Seletor de dispositivos continua disponível sob demanda.
+- Layout adaptativo usa a altura disponível do iframe e distribui as linhas já descontando os espaçamentos; mantém os controles nativos e a proporção do vídeo. Redimensionamento por CSS, sem reconexão ou alteração da resolução.
+- Testes de grade de 2 a 16 quadros em quatro dimensões de janela; preserva o modo Original como alternativa.
 
 ## Novidades da versão 1.0.30
 

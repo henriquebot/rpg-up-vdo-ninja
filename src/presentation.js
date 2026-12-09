@@ -14,14 +14,16 @@ const HEADER_CSS =
   "#header{min-height:24px!important;padding:2px 5px!important;overflow:hidden!important}" +
   "#head5{float:none!important;display:block!important;font-size:11px!important;white-space:nowrap!important}";
 
+// Let CSS Grid distribute the actual remaining height among rows AFTER gaps.
+// The viewport cap reserves space for the native header and call controls.
 // Real VDO camera containers are absolute and receive inline positioning.
 // Only those camera containers are affected; native video/label controls remain.
 const GRID_CSS =
   "#gridlayout{--n:1;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))!important;" +
-  "grid-template-rows:none!important;grid-auto-rows:minmax(0,min(calc((100dvh - 88px)/var(--n)),calc(100vw*.5625)))!important;align-content:start!important;gap:6px!important;overflow:hidden!important}" +
+  "grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)!important;height:min(max(0px,calc(100dvh - 88px)),calc(var(--n)*100vw*.5625 + (var(--n) - 1)*6px))!important;max-height:100%!important;min-height:0!important;align-content:start!important;gap:clamp(1px,calc((100dvh - 88px)/var(--n)*.12),6px)!important;overflow:hidden!important}" +
   "#gridlayout>.container_holder_video{position:relative!important;top:auto!important;left:auto!important;" +
   "right:auto!important;bottom:auto!important;transform:none!important;grid-area:auto!important;" +
-  "width:100%!important;height:100%!important;max-width:100%!important;margin:0!important;overflow:hidden!important}" +
+  "width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;max-width:100%!important;margin:0!important;overflow:hidden!important}" +
   "#gridlayout>.container_holder_video>.holder{top:0!important;left:0!important;width:100%!important;height:100%!important}" +
   "#gridlayout>.container_holder_video .tile{width:100%!important;height:100%!important;object-fit:contain!important}";
 
