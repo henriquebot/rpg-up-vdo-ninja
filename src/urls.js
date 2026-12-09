@@ -40,7 +40,7 @@ export function avatarSource(user, prefs = {}, baseURL = globalThis.location?.hr
   return avatar.href;
 }
 
-export function participantURL(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href, preparedAvatar) {
+export function participantURL(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href, preparedAvatar, { spectator = false } = {}) {
   prefs = normalizePrefs(prefs);
   const { config, url } = configuredURL(world, users);
   const streamId = Object.hasOwn(config.slots, user.id) ? config.slots[user.id] : null;
@@ -72,6 +72,21 @@ export function participantURL(world, user, prefs = {}, users = [user], baseURL 
     url.searchParams.set("previewmode", "");
   }
   addExtras(url, config);
+  // The embedded room joins with neither input selected. Unlike nopush or
+  // viewonly, this keeps the assigned publisher identity and native controls
+  // so guests can select their devices or share a screen after joining.
+  if (spectator) {
+    url.searchParams.set("videodevice", "0");
+    url.searchParams.set("audiodevice", "0");
+    url.searchParams.set("mediasettings", "");
+    url.searchParams.set("screensharebutton", "");
+    // A designated Director already enters the room preview. Do not
+    // auto-start a director's publisher or replace the Director interface.
+    if (!isDirector) {
+      url.searchParams.set("webcam", "");
+      url.searchParams.set("autostart", "");
+    }
+  }
   if (config.audio === "vdo") {
     // Native VDO microphone processing; no extra media stream, proxy or audio
     // capture. Works for embedded and browser publisher links, not OBS viewers.
@@ -131,8 +146,8 @@ export function compactParticipantURL(world, user, prefs = {}, users = [user], b
 // Query-safe avatar budget for this specific world, including stream name,
 // audio, room parameters and actual theme CSS. Both embedded and external links
 // use the SAME budget so a GM cannot copy a link that would trigger nginx 414.
-export function avatarURLBudget(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href) {
-  const baseline = participantURL(world, user, prefs, users, baseURL, null);
+export function avatarURLBudget(world, user, prefs = {}, users = [user], baseURL = globalThis.location?.href, options = {}) {
+  const baseline = participantURL(world, user, prefs, users, baseURL, null, options);
   return Math.max(0, MAX_VDO_URL_LENGTH - baseline.length - "&avatar=".length - 150);
 }
 

@@ -64,7 +64,7 @@ export function createPersonalTabs() {
     void withDock(async dock => {
       await dock._connect();
       refreshAvatarPreview();
-      reportReconnect("Reconexão solicitada. Ative sua câmera no VDO.Ninja.");
+      reportReconnect("Reconexão solicitada. Você entra com câmera e microfone desligados; use os controles nativos do VDO.Ninja se desejar transmitir.");
     }).catch(error => { reportReconnect(String(error.message ?? error)); report(error); });
   });
   reload.addEventListener("click", () => {

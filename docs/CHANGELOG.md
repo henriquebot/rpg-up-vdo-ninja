@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.0.28 — 09/12/2026
+
+- A dock inicia a sala com câmera e microfone desligados, usando a entrada nativa VDO.Ninja e preservando a identidade do participante. Habilita a seleção de dispositivos e o compartilhamento de tela após entrar.
+- Mantém a visualização Director, os avatares configurados, o isolamento de áudio Discord e os links individuais e OBS.
+- Inclui testes de URL e fixture ApplicationV2; a verificação de mídia real entre participantes continua necessária.
+
 ## 1.0.11 — 12/10/2026
 
 - Corrige o contraste visual em **tema claro** do Foundry v13/v14: barra de guias, ícones ativos, dropdowns, rodapé de configuração, mensagens de ajuda, entradas e controles de áudio seguem a paleta adequada ao tema.
