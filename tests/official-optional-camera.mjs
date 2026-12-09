@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 // physical camera. A unique room is closed at the end of the test.
 const room = "RPGUPTest" + randomUUID().replaceAll("-", "");
 const users = ["sender", "nocamera", "later"].map(id => ({ id, name: id, isGM: false }));
-const world = { roomId: room, audio: "discord", theme: "none", slots: Object.fromEntries(users.map(u => [u.id, "slot_" + u.id + room.slice(-10)])) };
+const world = { roomId: room, extraQuery: "", audio: "discord", theme: "none", slots: Object.fromEntries(users.map(u => [u.id, "slot_" + u.id + room.slice(-10)])) };
 const browser = await chromium.launch({ headless: true, args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 async function newGuest(user, noCamera = false) {
   const context = await browser.newContext({ permissions: ["camera"], locale: "en-US" });
