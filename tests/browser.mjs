@@ -110,8 +110,6 @@ try {
   assert.equal(new URL(initialURL).searchParams.has("hideheader"), false, "VDO.Ninja não deve esconder o cabeçalho original");
   assert.equal(new URL(initialURL).searchParams.has("showheader"), true, "Barra nativa superior deve permanecer visível no iframe");
   assert.equal(new URL(initialURL).searchParams.get("push"), "slot_gm");
-   assert.equal(new URL(initialURL).searchParams.get("videodevice"), "0");
-   assert.equal(new URL(initialURL).searchParams.get("audiodevice"), "0");
   assert.equal(new URL(initialURL).searchParams.get("showlabels"), "rounded");
   const initialCSS = decodeURIComponent(atob(new URL(initialURL).searchParams.get("base64css")));
   assert.match(initialCSS, /#d3a45a/);
@@ -457,11 +455,6 @@ try {
   assert.equal(await guest.locator(".rpgup-global-reconnect button").count(), 1,
     "Players have a persistent reconnect button in the same native window");
   assert.equal(new URL(await guest.locator("iframe").getAttribute("src")).searchParams.get("push"), "slot_a");
-   const spectator = new URL(await guest.locator("iframe").getAttribute("src"));
-   assert.equal(spectator.searchParams.get("videodevice"), "0");
-   assert.equal(spectator.searchParams.get("audiodevice"), "0");
-   for (const key of ["webcam", "autostart", "mediasettings", "screensharebutton"])
-     assert.equal(spectator.searchParams.has(key), true, key);
   assert.ok(new URL(await guest.locator("iframe").getAttribute("src")).searchParams.get("avatar").startsWith("data:image/"));
   assert.equal(await guest.locator('[name="Self-preview"]').count(), 0);
   await guest.evaluate(() => fixture.menu("worldConfig"));

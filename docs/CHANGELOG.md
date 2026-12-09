@@ -1,10 +1,13 @@
 # Histórico de versões
 
+## 1.0.29 — 09/12/2026
+
+- Reverte a entrada automática como espectador da 1.0.28 após relato de regressão na ativação de câmera. Restaura integralmente o código funcional e os testes da 1.0.27; somente manifestos e documentação recebem a nova versão.
+- Mantém a 1.0.27 disponível para rollback. O modo espectador ainda não está implementado de forma validada.
+
 ## 1.0.28 — 09/12/2026
 
-- A dock inicia a sala com câmera e microfone desligados, usando a entrada nativa VDO.Ninja e preservando a identidade do participante. Habilita a seleção de dispositivos e o compartilhamento de tela após entrar.
-- Mantém a visualização Director, os avatares configurados, o isolamento de áudio Discord e os links individuais e OBS.
-- Inclui testes de URL e fixture ApplicationV2; a verificação de mídia real entre participantes continua necessária.
+- Tentativa de entrada automática sem câmera ou microfone; revertida na 1.0.29 devido à regressão relatada.
 
 ## 1.0.11 — 12/10/2026
 

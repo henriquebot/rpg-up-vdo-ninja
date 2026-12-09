@@ -384,29 +384,3 @@ test("convite geral da sala não reaproveita identidade individual e preserva se
   assert.equal(new URL(roomInviteURL({ ...world, extraQuery: "" }, users)).searchParams.has("password"), false);
   assert.throws(() => roomInviteURL({ ...world, roomId: "" }, users), /Room ID/);
 });
-
-
-test("dock entra como espectador, mantendo identidade e controles para transmitir depois", () => {
-  for (const audio of ["discord", "vdo"]) for (const user of users) {
-    const config = { ...world, audio };
-    const url = new URL(participantURL(config, user, {}, users, "https://foundry.example/game", null, { spectator: true }));
-    assert.equal(url.searchParams.get("room"), world.roomId);
-    assert.equal(url.searchParams.get("push"), world.slots[user.id]);
-    assert.equal(url.searchParams.get("password"), "Private123");
-    assert.equal(url.searchParams.get("videodevice"), "0");
-    assert.equal(url.searchParams.get("audiodevice"), "0");
-    for (const key of ["webcam", "autostart", "mediasettings", "screensharebutton", "showheader"])
-      assert.equal(url.searchParams.has(key), true, key);
-    for (const key of ["nopush", "viewonly", "novideo", "nosettings", "view"])
-      assert.equal(url.searchParams.has(key), false, key);
-    assert.equal(url.searchParams.has("noaudio"), audio === "discord");
-    assert.equal(new URL(soloURL(config, user.id, users)).searchParams.has("autostart"), false);
-    assert.equal(new URL(compactParticipantURL(config, user, {}, users)).searchParams.has("autostart"), false);
-  }
-  const director = new URL(participantURL({ ...world, directorUserId: "gm1" }, users[0], {}, users, "https://foundry.example/game", null, { spectator: true }));
-  assert.equal(director.searchParams.get("director"), world.roomId);
-  assert.equal(director.searchParams.has("previewmode"), true);
-  assert.equal(director.searchParams.has("autostart"), false);
-  assert.equal(director.searchParams.get("videodevice"), "0");
-  assert.equal(director.searchParams.get("audiodevice"), "0");
-});

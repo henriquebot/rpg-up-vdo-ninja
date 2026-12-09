@@ -42,7 +42,7 @@ export class RoomDock extends ApplicationV2 {
     this._settingsButton = tooltip(element("button", undefined, {
       type: "button", class: "header-control icon fa-solid fa-gear", "data-action": "toggleModuleSettings",
       "aria-label": "Configurações RPGUP VDO.Ninja"
-    }), "Abrir as configurações do RPGUP VDO.Ninja. A sala abre sem câmera ou microfone. Para transmitir depois, use a engrenagem e os controles nativos de câmera e tela do VDO.Ninja.");
+    }), "Abrir as configurações do RPGUP VDO.Ninja. Câmera, microfone e PiP continuam nos controles nativos do VDO.Ninja.");
     this._undockButton = tooltip(element("button", undefined, {
       type: "button", class: "header-control icon fa-solid fa-up-right-from-square", "data-action": "undock",
       "aria-label": "Desacoplar janela"
@@ -59,7 +59,7 @@ export class RoomDock extends ApplicationV2 {
     if (!this._iframe || !this._activeURL) return this._connect({ saveDraft: false });
     this._status.textContent = this._pending
       ? "Recarregando a sala atual. Há opções do módulo pendentes; use Aplicar / reconectar para aplicá-las."
-      : "Recarregando a sala VDO com câmera e microfone desligados. Ative-os se desejar na UI nativa.";
+      : "Recarregando somente a sala VDO. Ative sua câmera novamente na UI nativa.";
     this._iframe.src = this._activeURL;
   }
 
@@ -125,11 +125,11 @@ export class RoomDock extends ApplicationV2 {
       let world = worldConfig();
       if (!world.roomId?.trim()) throw new Error("Room não configurada. GM: abra World / OBS e salve a sala.");
       // Validate room/assignment before fetching an image for a waiting player.
-      participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, null, { spectator: true });
+      participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, null);
       let avatar;
       try {
         const avatarUser = { avatar: world.avatars?.[game.user.id] || game.user.avatar };
-        const budget = avatarURLBudget(world, game.user, this.prefs, Array.from(game.users), location.href, { spectator: true });
+        const budget = avatarURLBudget(world, game.user, this.prefs, Array.from(game.users), location.href);
         const prepared = await prepareAvatar(avatarUser, this.prefs, { signal, maxEncodedLength: budget });
         avatar = prepared.value;
         this._avatarPreview.hidden = !avatar || avatar === "default";
@@ -145,7 +145,7 @@ export class RoomDock extends ApplicationV2 {
       if (signal.aborted) return;
       // Settings may have arrived while a static image was being fetched.
       world = worldConfig();
-      const url = participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, avatar, { spectator: true });
+      const url = participantURL(world, game.user, this.prefs, Array.from(game.users), location.href, avatar);
       const director = new URL(url).searchParams.has("director");
       this._directorHelp.hidden = true;
       if (director && !this._directorNoticeShown) {
@@ -170,7 +170,7 @@ export class RoomDock extends ApplicationV2 {
       this._activeURL = url;
       this._iframe.src = url;
       this._zoomFrame();
-      this._status.textContent = "Abrindo a Room sem câmera ou microfone. Se desejar transmitir, selecione sua câmera na engrenagem nativa ou use Compartilhar tela. Reconectar encerra a conexão anterior.";
+      this._status.textContent = "Abrindo a Room. Ative sua câmera na UI nativa do VDO.Ninja. Reconectar encerra a conexão anterior.";
     } catch (error) {
       if (!signal.aborted) {
         this._status.textContent = error.message;
