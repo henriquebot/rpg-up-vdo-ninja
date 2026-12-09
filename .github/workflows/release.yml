@@ -30,6 +30,9 @@ jobs:
       - name: Check actual VDO.Ninja camera theme compatibility
         timeout-minutes: 3
         run: node tests/official-theme.mjs
+      - name: Verify optional camera against real VDO room
+        timeout-minutes: 6
+        run: node tests/official-optional-camera.mjs
 
   release:
     name: Publish GitHub Release assets
